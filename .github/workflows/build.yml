@@ -1,6 +1,6 @@
 name: Build
 # One Mac job: on a private repository, Mac minutes count ten times.
-on: { push: { branches: [main], paths-ignore: ["**.md", "design/**"] }, workflow_dispatch: {} }
+on: { push: { branches: [main], paths-ignore: ["**.md", "design/**", "docs/**"] }, workflow_dispatch: {} }
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
   mac:
