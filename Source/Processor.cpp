@@ -328,7 +328,7 @@ juce::MemoryBlock KonfekteProcessor::midi (int s, int v) const
     const int us = juce::roundToInt (6e7 / f.bpm);
     t.writeByte (0); t.writeByte ((char) 0xff); t.writeByte (3); var ((int) name.getNumBytesAsUTF8()); t.write (name.toRawUTF8(), name.getNumBytesAsUTF8());
     for (int x : { 0, 0xff, 0x58, 4, f.beats, f.unit == 8 ? 3 : 2, f.unit == 8 ? 36 : 24, 8 }) t.writeByte ((char) x);
-    if (library->settings.getValue ("tempo", "host") == "own") for (int x : { 0, 0xff, 0x51, 3, us >> 16, us >> 8 & 255, us & 255 }) t.writeByte ((char) x);
+    for (int x : { 0, 0xff, 0x51, 3, us >> 16, us >> 8 & 255, us & 255 }) t.writeByte ((char) x);
     struct Ev { int at, on, note, vel; }; std::vector<Ev> ev;
     for (auto& n : b->notes) { ev.push_back ({ n.tick, 1, n.note, n.vel }); ev.push_back ({ juce::jmin (b->length, n.tick + 11), 0, n.note, 0 }); }
     std::stable_sort (ev.begin(), ev.end(), [] (auto& x, auto& y) { return x.at != y.at ? x.at < y.at : x.on < y.on; });
