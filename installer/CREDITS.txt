@@ -1,0 +1,14 @@
+KONFEKTE: CREDITS
+
+DRUM SOUNDS
+Made for Konfekte: many are synthesized, others are built from these recordings, mixed, pitched, shaped and level-matched.
+Sonic Pi's sample library, CC0: https://github.com/sonic-pi-net/sonic-pi
+Meadowlark's factory library, CC0: https://github.com/MeadowlarkDAW
+TR-505 and LinnDrum samples, listed as public domain by https://github.com/oramics/sampled
+
+GROOVES
+All written for Konfekte.
+
+SOFTWARE
+Made with JUCE, https://juce.com. The Fredoka typeface is by The Fredoka Project Authors, SIL Open Font License 1.1.
+VST is a registered trademark of Steinberg Media Technologies GmbH.

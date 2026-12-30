@@ -1,0 +1,26 @@
+name: Build
+# One Mac job: on a private repository, Mac minutes count ten times.
+on: { push: { branches: [main], paths-ignore: ["**.md", "design/**"] }, workflow_dispatch: {} }
+concurrency: { group: build, cancel-in-progress: true }
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: CMAKE_ARGS=-DKONFEKTE_TESTS=ON TARGETS=KonfekteTest ./installer/build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: installer, path: "dist/*" }
+      - name: Konfekte's own tests
+        run: T=$(find build-mac -name KonfekteTest -type f -perm -u+x | head -1); "$T" "$PWD/shots"
+      - name: Install it, then Apple's and Tracktion's validators
+        run: |
+          sudo installer -pkg dist/*.pkg -target /
+          lipo -archs "/Library/Audio/Plug-Ins/Components/Konfekte.component/Contents/MacOS/Konfekte"
+          killall -9 AudioComponentRegistrar || true
+          mkdir -p logs; auval -v aumu Kon1 Knfk | tee logs/auval.txt | tail -40; grep -q "AU VALIDATION SUCCEEDED" logs/auval.txt
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip; unzip -q pv.zip
+          for f in Components/Konfekte.component VST3/Konfekte.vst3; do pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate "/Library/Audio/Plug-Ins/$f" > logs/pv.txt 2>&1 || { tail -40 logs/pv.txt; exit 1; }; tail -3 logs/pv.txt; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: logs, path: "logs/*\nshots/*" }
