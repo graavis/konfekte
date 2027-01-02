@@ -21,6 +21,7 @@ static void pump (int ms) { juce::MessageManager::getInstance()->runDispatchLoop
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
+    setenv ("KONFEKTE_FAKE_UPDATE", "0.0.1", 0);                          // an old version: no notice, and nothing asks GitHub
     if (argc > 5 && juce::String (argv[1]) == "--render")                 // family, block, kit, file: one block as audio, to compare with the listening page
     {
         KonfekteProcessor p; p.setRateAndBufferSizeDetails (44100, 512); p.prepareToPlay (44100, 512); p.load ("k" + juce::String (argv[4]), false); if (argc > 6) p.set (p.chaos, (float) std::atof (argv[6])); p.family = std::atoi (argv[2]); int s = 0, v = std::atoi (argv[3]);
@@ -100,5 +101,6 @@ int main (int argc, char** argv)
     { std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto& e = *dynamic_cast<KonfekteEditor*> (ed.get()); auto shot = [&] (const char* n) { pump (120); auto f = shots.getChildFile (n); f.deleteFile(); juce::FileOutputStream o (f); juce::PNGImageFormat().writeImageToStream (e.createComponentSnapshot (e.getLocalBounds(), true, 1.5f), o); };
       e.close(); shot ("main.png"); e.open (Panel::help); shot ("help.png"); e.open (Panel::drum, snare); shot ("drum.png"); e.open (Panel::kits); shot ("kits.png"); e.open (Panel::grooves); shot ("grooves.png"); e.open (Panel::settings); shot ("settings.png"); p.set (p.multi, 1); e.open (Panel::settings); shot ("settings2.png"); p.set (p.multi, 0); e.close(); pump (50); p.dice(); shot ("mix.png"); e.open (Panel::kits); shot ("kits2.png"); e.close(); pump (50);
     }
+    { setenv ("KONFEKTE_FAKE_UPDATE", "9.9.9", 1); std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditor()); auto& e = *dynamic_cast<KonfekteEditor*> (ed.get()); pump (120); CHECK (e.updates.notice() == "9.9.9"); auto f = shots.getChildFile ("update.png"); f.deleteFile(); { juce::FileOutputStream o (f); juce::PNGImageFormat().writeImageToStream (e.createComponentSnapshot (e.getLocalBounds(), true, 1.5f), o); } e.updates.dismiss(); CHECK (e.updates.notice().isEmpty()); }
     std::cout << (failed ? "FAILED " : "ALL OK ") << failed << std::endl; return failed != 0;
 }

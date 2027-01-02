@@ -149,6 +149,9 @@ public:
         add ("Browse all grooves", [this] { e.open (Panel::grooves); }, 698, 12, 162, 42)->draw = [this] (Graphics& g, Btn&) { twoLines (g, family().name, "groove, " + String (family().bpm) + " bpm" + (e.query.isNotEmpty() || e.style >= 0 || e.tempo ? ", filtered" : "")); };
         add ("Settings", [this] { e.open (Panel::settings); }, 1040, 10, 96, 46)->draw = [] (Graphics& g, Btn& b) { frame (g, b, b.isOver() ? PINK : ON, INK); txt (g, "Settings", 0, 0, 96, 46, 16, bold, INK, Justification::centred); };
         add ("How it works", [this] { e.open (Panel::help); }, 986, 10, 46, 46)->draw = [] (Graphics& g, Btn& b) { frame (g, b, b.isOver() ? PINK : ON, INK); txt (g, "?", 0, 0, 46, 46, 24, bold, INK, Justification::centred); };
+        news = add ("Download the new version", [this] { e.updates.openPage(); }, 1066, 685, 110, 42); news->draw = [] (Graphics& g, Btn& b) { frame (g, b, b.isOver() ? PALE : PINK, INK); txt (g, "Download", 0, 0, 110, 42, 15, bold, b.isOver() ? ON : INK, Justification::centred); };
+        skip = add ("Skip this version", [this] { e.updates.dismiss(); }, 1184, 685, 70, 42); skip->draw = [] (Graphics& g, Btn& b) { frame (g, b, b.isOver() ? PINK : ON, INK); txt (g, "Skip", 0, 0, 70, 42, 15, bold, INK, Justification::centred); };
+        showNews();
         add ("Play or stop", [this] { p.isPlaying() ? p.stopGroove() : p.startGroove(); }, 1146, 10, 108, 46)->draw = [this] (Graphics& g, Btn& b) { const bool on = p.isPlaying(); frame (g, b, on ? PINK : b.isOver() ? PALE : INK, ON); txt (g, on ? "Stop" : "Play", 0, 0, 108, 46, 21, bold, on ? INK : ON, Justification::centred); };
 
         for (int d = 0; d < numDrums; ++d) addDrum (d);
@@ -171,6 +174,7 @@ public:
         refresh();
     }
 
+    void showNews() { const auto v = e.updates.notice(); newer = v.isEmpty() ? String() : "Konfekte " + v + " is out"; for (auto* b : { news, skip }) b->setVisible (newer.isNotEmpty()); repaint (600, 680, 680, 60); }
     void refresh()
     {
         if (p.family != shownFamily)
@@ -249,11 +253,13 @@ public:
             for (int i = 0; i < a.getNumGlyphs(); ++i) { juce::Path l; a.getGlyph (i).createPath (l); l.applyTransform (juce::AffineTransform::translation (0, -9 * hop * std::abs (std::sin (hop * 3 + (float) i * .8f)))); name.addPath (l); }
             g.setColour (Colour (ON)); g.strokePath (name, juce::PathStrokeType (11, juce::PathStrokeType::curved, juce::PathStrokeType::rounded)); g.setColour (Colour (INK)); g.fillPath (name);
         }
+        if (newer.isNotEmpty()) txt (g, newer, 700, 694, 352, 24, 16, bold, INK, Justification::right);
         for (int i = 0; i < 6; ++i) txt (g, sectionNames[i], partX[i] - 2, 539, 130, 26, 20, bold, INK);
         txt (g, p.loop->getCurrentChoiceName(), 1062, 371, 116, 30, 15, bold, ON, Justification::centred);
     }
 
 private:
+    Btn *news = nullptr, *skip = nullptr; String newer;                 // the notice about a new version
     static constexpr int steps = 1600, tail = 90, numTargets = 7;
     struct Target { float x, y, r; bool light; int drum; };
     static constexpr Target targets[numTargets] = { { 322, 24, 62, true, kick }, { 420, -6, 40, false, hat }, { 942, 6, 34, false, snare }, { 1256, 120, 44, true, perc }, { 1262, 250, 30, false, openHat }, { 16, 212, 46, true, clap }, { CX, CY, 106, false, kick } };
@@ -493,6 +499,7 @@ private:
         onOff ("Play a taste when I switch kits", [&s] { return s.getBoolValue ("taste", true); }, [&s] (bool v) { s.setValue ("taste", v); });
         onOff ("Move with the beat", [&s] { return s.getBoolValue ("moves", true); }, [&s] (bool v) { s.setValue ("moves", v); });
         juce::StringArray kits; for (int k = 0; k < numKits; ++k) kits.add (kitName (k));
+        if (e.updates.available()) onOff ("Tell me about new versions", [this] { return e.updates.enabled(); }, [this] (bool v) { e.updates.setEnabled (v); });
         pick ("Open Konfekte with", kits, s.getIntValue ("first", 0), [&s] (int i) { s.setValue ("first", i); });
         const int sizes[] = { 75, 100, 130 }, z = s.getIntValue ("size", 100);
         pick ("Window size", { "Small", "Normal", "Large" }, z < 90 ? 0 : z > 115 ? 2 : 1, [this] (int i) { const int q[] = { 75, 100, 130 }; e.setZoom (q[i]); }); juce::ignoreUnused (sizes);
@@ -519,7 +526,7 @@ KonfekteEditor::KonfekteEditor (KonfekteProcessor& q) : AudioProcessorEditor (q)
     setLookAndFeel (&look); main = std::make_unique<MainView> (*this); addAndMakeVisible (*main);
     setOpaque (true); setResizable (true, false); getConstrainer()->setFixedAspectRatio ((double) W / H); setResizeLimits (W / 2, H / 2, W * 2, H * 2);
     const int z = juce::jlimit (50, 200, p.library->settings.getIntValue ("size", 100)); setSize (W * z / 100, H * z / 100);
-    startTimerHz (60); if (! p.library->settings.getBoolValue ("seenHelp", false)) { p.library->settings.setValue ("seenHelp", true); open (Panel::help); }
+    updates.windowOpened(); startTimerHz (60); if (! p.library->settings.getBoolValue ("seenHelp", false)) { p.library->settings.setValue ("seenHelp", true); open (Panel::help); }
 }
 KonfekteEditor::~KonfekteEditor() { stopTimer(); window.reset(); main.reset(); setLookAndFeel (nullptr); }
 void KonfekteEditor::setZoom (int z) { p.library->settings.setValue ("size", z); setSize (W * z / 100, H * z / 100); }
@@ -537,6 +544,7 @@ void KonfekteEditor::open (Panel k, int d)
 void KonfekteEditor::frame()
 {
     if (const int v = p.version.load(); v != seen) { seen = v; main->refresh(); if (window) window->refresh(); }
+    if (const int c = updates.change.load(); c != seenNews) { seenNews = c; main->showNews(); }
     if (! window) main->tick();
 }
 std::vector<int> KonfekteEditor::found() const

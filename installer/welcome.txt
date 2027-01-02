@@ -1,3 +1,3 @@
 This installs Konfekte, a drum plugin.
 
-If your DAW is open, close it first. Afterwards Konfekte is under instruments, by the maker Konfekte.
+If your DAW is open, close it first. Afterwards Konfekte is under instruments, by the maker @MAKER@.

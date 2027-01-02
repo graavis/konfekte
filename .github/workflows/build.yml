@@ -8,11 +8,18 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: CMAKE_ARGS=-DKONFEKTE_TESTS=ON TARGETS=KonfekteTest ./installer/build-mac.sh
+      - run: CMAKE_ARGS=-DKONFEKTE_TESTS=ON TARGETS="KonfekteTest KonfekteHost KonfekteUpdates" ./installer/build-mac.sh
       - uses: actions/upload-artifact@v4
         with: { name: installer, path: "dist/*" }
       - name: Konfekte's own tests
         run: T=$(find build-mac -name KonfekteTest -type f -perm -u+x | head -1); "$T" "$PWD/shots"
+      - name: The update notice
+        run: $(find "$PWD/build-mac" -name KonfekteUpdates -type f -perm -u+x | head -1)
+      - name: Update from the last release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -o pipefail; mkdir -p logs; gh release download -R "$GITHUB_REPOSITORY" -p '*.pkg' -D last
+          ./tests/update-mac.sh last/*.pkg dist/*.pkg "$(find "$PWD/build-mac" -name KonfekteHost -type f -perm -u+x | head -1)" 2>&1 | tee logs/update.txt
       - name: Install it, then Apple's and Tracktion's validators
         run: |
           sudo installer -pkg dist/*.pkg -target /

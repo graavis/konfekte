@@ -45,7 +45,9 @@ The **?** button in the window shows this too. Double-click any knob to reset it
 
 Close your music app and open the `.pkg`. The installer is not signed, so macOS may block it the first time. If it does, go to System Settings > Privacy & Security and choose Open Anyway.
 
-In Logic, Konfekte is then under AU Instruments > Konfekte. If it doesn't show up, restart Logic.
+In Logic, Konfekte is then under AU Instruments > internetadraugi > Konfekte. If it doesn't show up, restart Logic.
+
+**Updating:** open the new `.pkg` the same way. It replaces the old version and removes other copies of Konfekte, and leaves your saved kits, settings and sounds alone.
 
 There is no Windows or Linux version yet.
 
@@ -53,9 +55,13 @@ There is no Windows or Linux version yet.
 
 In Konfekte, go to Settings and press Open folder. Drop your files into a drum's folder and press Reload. The READ ME in that folder explains the file names.
 
+## Update notice
+
+Konfekte can show a small notice when a newer version is out. It asks GitHub for the newest version number at most once a day, only when you open its window, and sends nothing about you or your music. It never downloads or installs anything. To turn it off, go to Settings and switch off "Tell me about new versions". To build a copy that never uses the network, leave `KONFEKTE_UPDATE_REPO` in `CMakeLists.txt` empty.
+
 ## What has been tested
 
-The Mac version is built and tested [by GitHub](../../actions). That includes Konfekte's own tests, Apple's `auval` for the Audio Unit, and pluginval for both formats. The music apps in the table are not part of these tests.
+The Mac version is built and tested [by GitHub](../../actions). That includes Konfekte's own tests, Apple's `auval` for the Audio Unit, pluginval for both formats, and an update from the last release that opens a song saved in it. The music apps in the table are not part of these tests.
 
 ## Build
 
@@ -65,13 +71,13 @@ You need a Mac with Xcode or its command line tools, CMake 3.22 or newer, and an
 
 The installer ends up in `dist/`. For the tests, configure with `-DKONFEKTE_TESTS=ON`, build `KonfekteTest`, and run it with a folder for its pictures of the window. `KonfekteTest --film <folder>` makes the pictures and sound for a video.
 
-**New release:** raise the version in `CMakeLists.txt`, write what changed in `installer/notes.md` and push. When the Build run is green, start the Release workflow with that run's id.
+**New release:** raise the version in `CMakeLists.txt`, write what changed in `installer/notes.md` and push. When the Build run is green, start the Release workflow with that run's id. It makes a draft, which you publish on the Releases page.
 
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
-| `Source/` | `Library`: drum sounds, grooves and saved kits. `Chaos`: the extra hits and break loops. `Engine`: everything that makes sound. `Processor`: parameters, kits, dragging, saving. `Editor`: the window |
+| `Source/` | `Library`: drum sounds, grooves and saved kits. `Chaos`: the extra hits and break loops. `Engine`: everything that makes sound. `Processor`: parameters, kits, dragging, saving. `Editor`: the window. `Updates`: the notice about new versions |
 | `assets/` | The drum hits, the grooves, the picture behind the window and the typeface |
 | `design/` | The script that draws the still parts of the window |
 | `installer/` | The Mac installer, release notes and credits |

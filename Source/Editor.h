@@ -1,5 +1,6 @@
 #pragma once
 #include "Processor.h"
+#include "Updates.h"
 
 // Text the way the design was drawn: Fredoka, sizes in pixels, centred on its line.
 enum Weight { medium, semi, bold };
@@ -65,9 +66,10 @@ public:
     static inline double pretendTime = -1;                              // for making videos: seconds, instead of the computer's clock
     void stepGroove (int);
     void pickFamily (int, bool play);
+    updates::Checker updates;                                           // asks GitHub for a newer Konfekte, once a day
 private:
     void timerCallback() override { if (pretendTime < 0) frame(); }
     Look look;
     std::unique_ptr<MainView> main; std::unique_ptr<Window> window;
-    int seen = -1; Panel panel = Panel::none; int drum = 1;
+    int seen = -1, seenNews = -1; Panel panel = Panel::none; int drum = 1;
 };
