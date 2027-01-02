@@ -71,7 +71,7 @@ You need a Mac with Xcode or its command line tools, CMake 3.22 or newer, and an
 
 The installer ends up in `dist/`. For the tests, configure with `-DKONFEKTE_TESTS=ON`, build `KonfekteTest`, and run it with a folder for its pictures of the window. `KonfekteTest --film <folder>` makes the pictures and sound for a video.
 
-**New release:** raise the version in `CMakeLists.txt`, write what changed in `installer/notes.md` and push. When the Build run is green, start the Release workflow with that run's id. It makes a draft, which you publish on the Releases page.
+**New release:** raise the version in `CMakeLists.txt`, write what changed in `installer/notes.md` and push. When the Build run is green, start the Release workflow with that run's id.
 
 ## Where things are
 

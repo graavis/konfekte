@@ -1,5 +1,5 @@
 name: Release
-# Puts the installer from a finished, green Build run in a draft release, which a person then publishes. The notes are in installer/notes.md.
+# Puts the installer from a finished, green Build run out as a release. The notes are in installer/notes.md.
 on: { workflow_dispatch: { inputs: { run: { description: "Id of the Build run", required: true } } } }
 permissions: { contents: write, actions: read }
 jobs:
@@ -12,4 +12,4 @@ jobs:
       - run: |
           [ "$(gh run view "$RUN" --json conclusion -q .conclusion)" = success ] || { echo "That build is not green"; exit 1; }
           gh run download "$RUN" -n installer -D dist; cd dist; P=$(ls *.pkg); V=$(echo "$P" | sed 's/^Konfekte \(.*\)\.pkg$/\1/'); mv "$P" "Konfekte-$V.pkg"; shasum -a 256 *.pkg
-          gh release create --draft "v$V" "Konfekte-$V.pkg" --target "$(gh run view "$RUN" --json headSha -q .headSha)" --title "Konfekte $V" --notes-file ../installer/notes.md
+          gh release create "v$V" "Konfekte-$V.pkg" --target "$(gh run view "$RUN" --json headSha -q .headSha)" --title "Konfekte $V" --notes-file ../installer/notes.md
