@@ -7,7 +7,9 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <pluginterfaces/base/ipluginbase.h>
 #include <iostream>
-#if ! JUCE_MAC
+#if JUCE_MAC
+ #include <CoreFoundation/CoreFoundation.h>
+#else
  #include <dlfcn.h>
 #endif
 using namespace Steinberg;

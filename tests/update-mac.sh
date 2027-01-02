@@ -22,9 +22,9 @@ ok "a song saved in the old VST3" "$HOST" save "$SYS/VST3/Konfekte.vst3" "$W/vst
 killall -9 AudioComponentRegistrar 2>/dev/null; ok "a song saved in the old Audio Unit" "$HOST" save au "$W/au"
 
 echo "== Old copies, and two plugins that only look like Konfekte"
-mkdir -p "$USR/VST3/Dāvis" "$USR/Components" "$SYS/VST3/Dāvis" "$HOME/Applications" "$USR/VST3/Other" "$USR/Components/Other"
+mkdir -p "$USR/VST3/Dāvis" "$USR/Components" "$HOME/Applications" "$USR/VST3/Other" "$USR/Components/Other"
 cp -R "$SYS/VST3/Konfekte.vst3" "$USR/VST3/"; cp -R "$SYS/VST3/Konfekte.vst3" "$USR/VST3/Dāvis/Konfekte old.vst3"; cp -R "$SYS/Components/Konfekte.component" "$USR/Components/"
-sudo cp -R "$SYS/VST3/Konfekte.vst3" "$SYS/VST3/Dāvis/" 2>/dev/null || { sudo mkdir -p "$SYS/VST3/Dāvis"; sudo cp -R "$SYS/VST3/Konfekte.vst3" "$SYS/VST3/Dāvis/"; }
+sudo mkdir -p "$SYS/VST3/Dāvis"; sudo cp -R "$SYS/VST3/Konfekte.vst3" "$SYS/VST3/Dāvis/"
 cp -R /Applications/Konfekte.app "$HOME/Applications/"
 for o in VST3/Other/Konfekte.vst3 Components/Other/Konfekte.component; do cp -R "$SYS/${o/Other\//}" "$USR/$o"; /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier lv.someone.else' "$USR/$o/Contents/Info.plist"; done
 copies; ok "8 copies before the update" [ "$(copies | wc -l)" -eq 8 ]; mine > "$W/before"
