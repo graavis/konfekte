@@ -4,7 +4,6 @@ DRUM SOUNDS
 Made for Konfekte: many are synthesized, others are built from these recordings, mixed, pitched, shaped and level-matched.
 Sonic Pi's sample library, CC0: https://github.com/sonic-pi-net/sonic-pi
 Meadowlark's factory library, CC0: https://github.com/MeadowlarkDAW
-TR-505 and LinnDrum samples, listed as public domain by https://github.com/oramics/sampled
 
 GROOVES
 All written for Konfekte.
