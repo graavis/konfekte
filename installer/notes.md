@@ -1,7 +1,6 @@
-Konfekte is now by internetadraugi, and updating leaves you with just one Konfekte.
+Some of Konfekte's drums are remade, so every sound in it is now free to share.
 
-- Your DAW lists it as internetadraugi > Konfekte. It's still the same plugin, so your songs open as before.
-- The installer removes older copies of Konfekte, also from your own plug-in folder, where your DAW could keep finding them. Your saved kits, settings, sounds and other plugins stay as they are.
-- A small notice in the window tells you when a newer version is out, with a button to its download page. It checks GitHub at most once a day, and you can turn it off in Settings.
+- Older versions used parts of TR-505 and LinnDrum samples, and we couldn't confirm their licence. They're gone, and new sounds take their place: the claps, some snares and crashes, Sparkle's toms, Rave Kitty's ride and a Lip Gloss click.
+- They're tuned to sound very close to the old ones. Your songs open as before, with the same kits, grooves and settings.
 
 **Install:** close your DAW, then open the .pkg. The installer isn't signed by Apple, so if macOS blocks it, go to System Settings, Privacy & Security, and press Open Anyway.
